@@ -19,7 +19,7 @@ function begin(k,p){
  if(active)return
  practice=p;let phase=p?'practice':'test',w=bank[k][phase+'Words']
  if(p||k=='C')feedback='';r={version:'1.1',id:uid(),pid,k,title:titles[k],w,key:bank[k][phase+'CorrectAnswers'],a:Array(w.length).fill(k=='O'?null:0),events:[],i:0,limit:p||k=='C'?0:40000,start:Date.now(),practiceReview:feedback}
- app.innerHTML=`<nav><b>${titles[k]}　·　${p?'练习':'正式'} </b><time id="clock">${r.limit?'40 s':'不限时'}</time><button onclick="ask()">${p?'结束练习':'交卷'}</button></nav><div>${{C:'选出认识的字',I:'选出声母为 b 的字',V:'选出属于本测验 u 韵的字',H:'选出含同音错字的词',O:'F 真字　　J 假字'}[k]}　<small id="counter"></small></div>`+(k=='O'?'<div class="stage" id="word"></div>':`<div class="grid ${k}">${w.map((x,i)=>`<button aria-pressed="false" onclick="pick(${i},this)">${x}</button>`).join('')}</div>`)
+ app.innerHTML=`<nav><b>${titles[k]}　·　${p?'练习':'正式'} </b><time id="clock">${r.limit?'40 s':'不限时'}</time><button onclick="ask()">${p?'结束练习':'交卷'}</button></nav><div>${{C:'选出认识的字',I:'选出声母为 b 的字',V:'选出属于本测验 u 韵的字',H:'选出含同音错字的词',O:'F 真字　　J 假字'}[k]}　<small id="counter"></small></div>`+(k=='O'?'<div class="stage" id="word"></div>':`<div class="grid ${k}">${w.map((x,i)=>`<button aria-pressed="false" onclick="pick(${i},this)">${k=='C'?`<span class="pinyin">${bank.C.testPinyin[i]}</span><span class="hanzi">${x}</span>`:x}</button>`).join('')}</div>`)
  window.scrollTo(0,0);active=true;r.start=Date.now();stageStart=performance.now();if(k=='O')show();save();timer=setInterval(tick,80)
 }
 function show(){
