@@ -57,21 +57,25 @@ function score(v,key=v.key){
 }
 function finish(reason){
  if(!active)return
- active=false;clearInterval(timer);pop.close();r.end=Date.now();r.reason=r.limit&&r.end-r.start>=r.limit?'timeout':reason
+ active=false;clearInterval(timer);pop.close();r.end=Date.now();r.exportStamp=new Date(r.end).toLocaleString('sv-SE').replace(/[\s:]/g,'').replace('T','_');r.reason=r.limit&&r.end-r.start>=r.limit?'timeout':reason
  r.elapsed=Math.min(r.end-r.start,r.limit||Infinity);r.stats=score(r)
  if(practice){
  feedback=r.k=='O'?'判断正确 '+r.stats.correct+' / 5。真字按 F，假字按 J。':'应选的项目为 '+r.w.filter((x,i)=>r.key[i]).join('、')+'。'
  app.innerHTML=`<section><h1>练习结束</h1><p>${feedback}</p><p>${rules[r.k]}</p><p>正式测验 40 秒，点击开始后立即计时。练习不计分。</p><nav><button onclick="home()">返回</button><button onclick="begin(r.k,true)">再练一次</button><button class="go" onclick="begin(r.k,false)">开始正式测验</button></nav></section>`;return
  }
- save();result(r)
+ save();result(r,true)
 }
-function result(v){
+function result(v,autoExport=false){
  r=v;let s=score(v),k=v.k
- app.innerHTML=`<section><small>${v.pid}　 /　 ${titles[k]}　 /　 ${({timeout:'时间到',manual:'主动交卷',complete:'全部完成'})[v.reason]||'中断，以下仅为快照'}</small><h1>${k=='C'?'自报认识':'得分'}　${s.score} / ${v.w.length}</h1><p>${k=='C'?'未选 '+s.miss+' 字。此结果仅反映本表自报情况。':k=='O'?'错误 '+(s.falseAlarm+s.miss)+'　未答 '+s.unanswered:'误选 '+s.falseAlarm+'　未选目标 '+s.miss+'　命中 '+s.hit+'　正确未选 '+s.reject}</p><nav><button class="go" onclick="download(false)">下载逐题 CSV</button><button onclick="download(true)">下载原始 JSON</button><button onclick="feedback='';home()">返回选择</button></nav><p><small>请在离开前下载备份。下一位被试请清空首页编号。</small></p></section>`
+ app.innerHTML=`<section><small>${v.pid}　 /　 ${titles[k]}　 /　 ${({timeout:'时间到',manual:'主动交卷',complete:'全部完成'})[v.reason]||'中断，以下仅为快照'}</small><h1>${k=='C'?'自报认识':'得分'}　${s.score} / ${v.w.length}</h1><p>${k=='C'?'未选 '+s.miss+' 字。此结果仅反映本表自报情况。':k=='O'?'错误 '+(s.falseAlarm+s.miss)+'　未答 '+s.unanswered:'误选 '+s.falseAlarm+'　未选目标 '+s.miss+'　命中 '+s.hit+'　正确未选 '+s.reject}</p><nav><button class="go" onclick="download(false)">重新下载 CSV</button><button onclick="download(true)">重新下载 JSON</button><button onclick="feedback='';home()">返回选择</button></nav><p><small>${autoExport?'CSV 和 JSON 数据文件已自动导出。':'可重新下载本场测验数据。'}下一位被试请清空首页编号。</small></p></section>`
+ if(autoExport){download(false);setTimeout(()=>download(true),350)}
 }
 function download(json){
  let s=score(r),rows=[['pid','session','test','start_UTC','reason','elapsed_ms','item','stimulus','unicode','key','response','match','RT_ms','position',...Object.keys(s)]]
  r.w.forEach((x,i)=>{let e=r.events.find(e=>e[0]=='answer'&&e[1]==i);rows.push([r.pid,r.id,r.title,new Date(r.start).toISOString(),r.reason||'interrupted',r.elapsed,i+1,x,Array.from(x,c=>'U+'+c.codePointAt(0).toString(16)).join(' '),r.key[i],r.a[i],r.a[i]===null?'':Number(r.a[i]==r.key[i]),e?.[4],r.k=='O'&&r.events.some(e=>e[0]=='show'&&e[1]==i)?['L','C','R'][i%3]:'',...Object.values(s)])})
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json?JSON.stringify(r,null,2):'\ufeff'+rows.map(row=>row.join(',')).join('\r\n')],{type:json?'application/json':'text/csv;charset=utf-8'}));a.download=r.pid+'_'+r.k+'_'+r.id+(json?'.json':'.csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ let stamp=r.exportStamp||new Date(r.end||r.start).toLocaleString('sv-SE').replace(/[\s:]/g,'').replace('T','_')
+ let safe=x=>String(x).replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,'_')
+ let filename=safe(r.pid)+'_'+safe(r.title)+'_'+stamp
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json?JSON.stringify(r,null,2):'\ufeff'+rows.map(row=>row.map(x=>String(x??'').includes(',')||String(x??'').includes('"')||String(x??'').includes('\n')?'"'+String(x??'').replace(/"/g,'""')+'"':x).join(',')).join('\r\n')],{type:json?'application/json':'text/csv;charset=utf-8'}));a.download=filename+(json?'.json':'.csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 home()
