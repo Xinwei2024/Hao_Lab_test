@@ -18,12 +18,6 @@
 
 本项目为纯静态网页，无需安装依赖或构建。本地使用时完整解压，在电脑上用 Chrome 或 Edge 打开 index.html。
 
-### GitHub Pages
-
-1. 将解压后的 index.html、app.js、bank.js 和 README.md 放在仓库 main 分支根目录。确保打开仓库即可看到 index.html。
-2. 在仓库 Settings → Pages 中选择 Deploy from a branch，选择 main 和 /(root)，保存设置。
-3. 发布完成后打开 Pages 显示的链接。普通项目网站地址通常为 https://用户名.github.io/仓库名/ 。
-4. 正式施测前，用测试编号检查练习反馈、假字显示、提前交卷、超时交卷及两种文件下载。
 
 ## 施测步骤
 
